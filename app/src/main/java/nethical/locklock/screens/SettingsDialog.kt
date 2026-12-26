@@ -292,15 +292,6 @@ fun SettingsDialog(
                         }
                         item {
                             AnimatedActionButton(
-                                onClick = {
-                                    isDonationDialogVisible = true
-                                },
-                                enabled = true
-                            )
-                        }
-
-                        item {
-                            AnimatedActionButton(
                                 title = "Star on Github",
                                 icon = Icons.Default.Star,
                                 onClick = {
