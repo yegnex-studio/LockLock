@@ -144,8 +144,7 @@ fun SettingsDialog(
                     disguiseClicks += 1
                     if (disguiseClicks >= 5) { showDisguise = true; disguiseClicks = 0 }
                 }
-            text = "Settings",
-                            style = MaterialTheme.typography.headlineSmall,
+                                        style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
