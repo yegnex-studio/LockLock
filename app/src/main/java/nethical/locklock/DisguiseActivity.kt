@@ -27,6 +27,13 @@ import nethical.locklock.ui.theme.LockLockTheme
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 
 class VaultActivity : MainActivity()
 
@@ -91,8 +98,7 @@ fun CalculatorScreen() {
     var fresh by remember { mutableStateOf(true) }
 
     fun fmt(v: Double): String =
-        if (v == v.toLong().toDouble()) v.toLong().toString()
-        else v.toString()
+        if (v == v.toLong().toDouble()) v.toLong().toString() else v.toString()
 
     fun compute(): Double {
         val a = acc ?: return display.toDoubleOrNull() ?: 0.0
@@ -108,59 +114,89 @@ fun CalculatorScreen() {
 
     fun press(k: String) {
         when (k) {
-            "C" -> {
-                display = "0"; acc = null; op = null; fresh = true
-            }
-            "⌫" -> display =
-                if (display.length > 1) display.dropLast(1) else "0"
+            "AC" -> { display = "0"; acc = null; op = null; fresh = true }
+            "⌫" -> display = if (display.length > 1) display.dropLast(1) else "0"
             "=" -> {
                 if (display == savedPin(context)) { open(); return }
-                display = fmt(compute())
-                acc = null; op = null; fresh = true
+                display = fmt(compute()); acc = null; op = null; fresh = true
             }
-            "+", "-", "x", "/" -> {
-                acc = if (op != null && !fresh) compute()
-                      else display.toDoubleOrNull()
-                op = k; fresh = true
+            "+", "−", "×", "÷" -> {
+                val realOp = when (k) { "×" -> "x"; "÷" -> "/"; "−" -> "-"; else -> k }
+                acc = if (op != null && !fresh) compute() else display.toDoubleOrNull()
+                op = realOp; fresh = true
             }
-            "%" -> display =
-                fmt((display.toDoubleOrNull() ?: 0.0) / 100)
+            "%" -> display = fmt((display.toDoubleOrNull() ?: 0.0) / 100)
             else -> {
-                display = if (fresh || display == "0") k
-                          else display + k
+                display = if (fresh || display == "0") k else display + k
                 fresh = false
             }
         }
     }
 
-    val keys = listOf(
-        "C", "⌫", "%", "/",
-        "7", "8", "9", "x",
-        "4", "5", "6", "-",
-        "1", "2", "3", "+",
-        "0", ".", "00", "="
-    )
+    val bg = Color(0xFF0E0E0E)
+    val numBg = Color(0xFF2B2B2B)
+    val numTxt = Color(0xFFFFFFFF)
+    val opBg = Color(0xFF0F4C81)
+    val opTxt = Color(0xFFFFFFFF)
+    val acBg = Color(0xFF1565C0)
+    val eqBg = Color(0xFF4CAF50)
 
-    Column(modifier = Modifier.fillMaxSize().padding(20.dp)) {
-        Spacer(modifier = Modifier.weight(1f))
-        Text(
-            text = display,
-            fontSize = 56.sp,
-            fontWeight = FontWeight.Light,
-            modifier = Modifier.align(Alignment.End)
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(4),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+    Box(modifier = Modifier.fillMaxSize().background(bg)) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 16.dp)
         ) {
-            items(keys) { k ->
-                Button(
-                    onClick = { press(k) },
-                    modifier = Modifier.aspectRatio(1f),
-                    contentPadding = PaddingValues(0.dp)
-                ) { Text(text = k, fontSize = 22.sp) }
+            Text(
+                text = display,
+                color = Color.White,
+                fontSize = 64.sp,
+                fontWeight = FontWeight.Light,
+                maxLines = 1,
+                textAlign = TextAlign.End,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 24.dp)
+            )
+            Spacer(modifier = Modifier.weight(1f))
+
+            val rows = listOf(
+                listOf("AC", "()", "%", "÷"),
+                listOf("7", "8", "9", "×"),
+                listOf("4", "5", "6", "−"),
+                listOf("1", "2", "3", "+"),
+                listOf("0", ".", "⌫", "=")
+            )
+
+            rows.forEach { row ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    row.forEach { k ->
+                        val isAC = k == "AC"
+                        val isOp = k in listOf("÷", "×", "−", "+")
+                        val isEq = k == "="
+                        val bgColor = when {
+                            isAC -> acBg
+                            isEq -> eqBg
+                            isOp -> opBg
+                            else -> numBg
+                        }
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .weight(1f)
+                                .aspectRatio(1f)
+                                .clip(RoundedCornerShape(50))
+                                .background(bgColor)
+                                .clickable { if (k != "()") press(k) }
+                        ) {
+                            Text(
+                                text = k,
+                                color = if (isAC || isOp || isEq) opTxt else numTxt,
+                                fontSize = if (k == "AC" || k == "()") 24.sp else 28.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+                }
             }
         }
     }
