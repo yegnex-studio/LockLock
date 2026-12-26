@@ -143,8 +143,8 @@ fun SettingsDialog(
                 modifier = Modifier.clickable {
                     disguiseClicks += 1
                     if (disguiseClicks >= 5) { showDisguise = true; disguiseClicks = 0 }
-                }
-                                        style = MaterialTheme.typography.headlineSmall,
+                },
+                    style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
