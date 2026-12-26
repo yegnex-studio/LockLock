@@ -55,6 +55,6 @@ class AppLockActivity : androidx.fragment.app.FragmentActivity() {
 
     override fun onStop() {
         super.onStop()
-        finish()
+        moveTaskToBack(true)
     }
 }

@@ -49,8 +49,11 @@ class AppLockerService : AccessibilityService() {
     private var keywordsFound = hashSetOf<String>()
     var lastBackPressTimeStamp: Long =
         SystemClock.uptimeMillis()
+    private var keyboardPackages: HashSet<String> = hashSetOf()
+    private var autoLockFromPrefs: Int = 0
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val openedApp = event?.packageName?.toString() ?: return
 
         // Auto-lock: timer starts when leaving the unlocked app
@@ -81,7 +84,7 @@ class AppLockerService : AccessibilityService() {
             traverseNodesForKeywords(rootInActiveWindow)
         }
 
-        if (lastPackage == openedApp || AppLockerInfo.systemPackages.contains(openedApp) || getKeyboards(this).contains(openedApp)) return
+        if (lastPackage == openedApp || AppLockerInfo.systemPackages.contains(openedApp) || keyboardPackages.contains(openedApp)) return
 
         lastPackage = openedApp
 
@@ -109,7 +112,7 @@ class AppLockerService : AccessibilityService() {
             val unlockedPackage = intent.getStringExtra("packageName") ?: return
             temporarilyUnlocked = unlockedPackage
             unlockedUntil = 0L
-            AppLockerInfo.autoLockMinutes = context.getSharedPreferences("additional_info", Context.MODE_PRIVATE).getInt("auto_lock_minutes", 0)
+            AppLockerInfo.autoLockMinutes = autoLockFromPrefs
 
             lastPackage = packageName
 
@@ -138,7 +141,10 @@ class AppLockerService : AccessibilityService() {
         CoroutineScope(Dispatchers.IO).launch {
             val systemApps = getBackgroundSystemApps(this@AppLockerService)
             AppLockerInfo.systemPackages = systemApps.map { it.packageName }.toHashSet()
-            AppLockerInfo.systemPackages.addAll(getKeyboards(this@AppLockerService))
+            val kbs = getKeyboards(this@AppLockerService)
+            keyboardPackages.addAll(kbs)
+            AppLockerInfo.systemPackages.addAll(kbs)
+            autoLockFromPrefs = additionalInfoSp.getInt("auto_lock_minutes", 0)
         }
 
     }
