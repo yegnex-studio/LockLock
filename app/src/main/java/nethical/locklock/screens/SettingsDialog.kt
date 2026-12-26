@@ -8,6 +8,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -77,6 +78,8 @@ fun SettingsDialog(
     fun onDismiss() {
         isVisible.value = false
     }
+    var showDisguise by remember { mutableStateOf(false) }
+    var disguiseClicks by remember { mutableIntStateOf(0) }
 
     var enableAntiUninstall by remember { mutableStateOf(false) }
     val additionalInfoSp = context.getSharedPreferences("additional_info", Context.MODE_PRIVATE)
@@ -136,7 +139,12 @@ fun SettingsDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Settings",
+                text = "Settings",
+                modifier = Modifier.clickable {
+                    disguiseClicks += 1
+                    if (disguiseClicks >= 5) { showDisguise = true; disguiseClicks = 0 }
+                }
+            text = "Settings",
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
@@ -226,7 +234,8 @@ fun SettingsDialog(
                                 }
                             )
                         }
-                        item {
+                        if (showDisguise) {
+                            item {
                             Column {
                                 SettingSectionHeader(title = "Disguise")
                                 listOf(
@@ -255,6 +264,7 @@ fun SettingsDialog(
                                         Text(text = label)
                                     }
                                 }
+                        }
                                 Text(
                                     text = "Calculator: passcode then =. "
                                         + "Notes: passcode then Save. "
@@ -283,8 +293,6 @@ fun SettingsDialog(
                         }
                         item {
                             AnimatedActionButton(
-                                title = "Donate",
-                                icon = Icons.Default.Favorite,
                                 onClick = {
                                     isDonationDialogVisible = true
                                 },
@@ -298,7 +306,7 @@ fun SettingsDialog(
                                 icon = Icons.Default.Star,
                                 onClick = {
                                     val intent = Intent(Intent.ACTION_VIEW,
-                                        "https://github.com/nethical6/locklock".toUri()
+                                        "https://github.com/yegnex-studio/LockLock".toUri()
                                     )
                                     context.startActivity(intent)
                                 },
