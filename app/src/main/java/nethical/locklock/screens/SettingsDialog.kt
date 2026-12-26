@@ -143,7 +143,7 @@ fun SettingsDialog(
                 modifier = Modifier.clickable {
                     disguiseClicks += 1
                     if (disguiseClicks >= 5) { showDisguise = true; disguiseClicks = 0 }
-                },
+                }
                                         style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
@@ -234,7 +234,6 @@ fun SettingsDialog(
                             )
                         }
                         if (showDisguise) {
-                        if (autoLockMinutes > 0) {
                             item {
                             Column {
                                 SettingSectionHeader(title = "Disguise")
@@ -264,7 +263,6 @@ fun SettingsDialog(
                                         Text(text = label)
                                     }
                                 }
-                        }
                         }
                                 Text(
                                     text = "Calculator: passcode then =. "
